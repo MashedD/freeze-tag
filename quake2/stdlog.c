@@ -34,9 +34,11 @@ typedef int socklen_t;
 #   include <netinet/in.h>
 #   include <arpa/inet.h>
 #   include <netdb.h>
+#   include <unistd.h>
 typedef int SOCKET;
 typedef struct sockaddr_in SOCKADDR_IN;
 #   define INVALID_SOCKET -1
+#   define closesocket close
 typedef int BOOL;
 #define TRUE 1
 #endif /* WIN32 */
@@ -242,8 +244,17 @@ static __inline void _sl_printf( const char * fmt, ... );
 static __inline void _sl_flush( void );
 static __inline void _sl_close( void );
 
-#ifdef WIN32
 static void net_disp_err(void);
+
+#ifndef WIN32
+static char *itoa(int value, char *buffer, int base)
+{
+    if (base == 10)
+        sprintf(buffer, "%d", value);
+    else
+        buffer[0] = '\0';
+    return buffer;
+}
 #endif
 
 static unsigned long atoaddr(char *address);
@@ -2247,6 +2258,12 @@ static void net_disp_err(void)
     net_disp_err_num( err );
 }
 
+#endif
+
+#ifndef WIN32
+static void net_disp_err(void)
+{
+}
 #endif
 
 

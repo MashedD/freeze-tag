@@ -3,6 +3,10 @@
 #include "stdlog.h"
 #include "gslog.h"
 
+freeze_state_t freeze[5];
+map_list_entry_t maplist[64];
+int endMapIndex;
+
 #define	nteam	5
 #define	game_loop	for (i = 0; i < maxclients->value; i++)
 #define	team_loop	for (i = red; i < none; i++)
@@ -1178,8 +1182,10 @@ void pmenu_update(edict_t* ent)
 	int	i;
 	pmenunode*	p;
 	char*	t;
-	qboolean	alt = false;
+	qboolean	disabled;
+	qboolean	selected;
 	int	x;
+	int	y;
 
 	if (!ent->client->menu)
 		return;
@@ -1190,9 +1196,10 @@ void pmenu_update(edict_t* ent)
 		if (!p->text)
 			continue;
 		t = p->text;
+		disabled = false;
 		if (*t == '*')
 		{
-			alt = true;
+			disabled = true;
 			t++;
 		}
 		if (p->align == align_center)
@@ -1201,14 +1208,16 @@ void pmenu_update(edict_t* ent)
 			x = (33 - strlen(t)) * 8;
 		else
 			x = 56;
-		sprintf(string + strlen(string), "xv %d yv %d ", x - (hnd->cur == i ? 8 : 0), 32 + i * 8);
-		if (hnd->cur == i)
-			sprintf(string + strlen(string), "string2 \">%s<\" ", t);
-		else if (alt)
-			sprintf(string + strlen(string), "string2 \"%s\" ", t);
+		y = 32 + i * 8;
+		selected = hnd->cur == i;
+		if (selected)
+			sprintf(string + strlen(string), "xv %d yv %d string2 \">\" ", x - 8, y);
+		if (selected)
+			sprintf(string + strlen(string), "xv %d yv %d string2 \"%s\" ", x, y, t);
+		else if (disabled)
+			sprintf(string + strlen(string), "xv %d yv %d string \"%s\" ", x, y, t);
 		else
-			sprintf(string + strlen(string), "string \"%s\" ", t);
-		alt = false;
+			sprintf(string + strlen(string), "xv %d yv %d string \"%s\" ", x, y, t);
 	}
 	gi.WriteByte(svc_layout);
 	gi.WriteString(string);
@@ -2393,7 +2402,7 @@ void cmdVote(edict_t* ent)
 	{
 		if (!maplist[i].name)
 			break;
-		if (stricmp(maplist[i].name, s) == 0)
+		if (Q_stricmp(maplist[i].name, s) == 0)
 		{
 			int	needed;
 
@@ -2420,7 +2429,7 @@ static void mapLight()
 	{
 		if (!maplist[i].name)
 			break;
-		if (stricmp(level.mapname, maplist[i].name) == 0)
+		if (Q_stricmp(level.mapname, maplist[i].name) == 0)
 		{
 			switch (maplist[i].light)
 			{
@@ -2464,7 +2473,7 @@ static void mapLight()
 			else
 				lame_hack &= ~mapnohook;
 
-			if (maplist[i].gravity && stricmp(maplist[i].gravity, "0"))
+			if (maplist[i].gravity && Q_stricmp(maplist[i].gravity, "0"))
 				gi.cvar_set("sv_gravity", maplist[i].gravity);
 			else
 				gi.cvar_set("sv_gravity", "800");
@@ -2604,7 +2613,7 @@ qboolean freezeMap()
 			i--;
 			break;
 		}
-		if (stricmp(level.mapname, maplist[i].name) == 0)
+		if (Q_stricmp(level.mapname, maplist[i].name) == 0)
 		{
 			i++;
 			if (i < 63)
