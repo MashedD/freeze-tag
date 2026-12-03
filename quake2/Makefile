@@ -1,12 +1,17 @@
+ifdef CONFIG_FILE
+-include $(CONFIG_FILE)
+endif
+
 CC ?= cc
+STRIP ?= strip
 
 TARGET ?= gamex86_64.so
-OBJDIR ?= build
+OBJDIR ?= build/$(TARGET)
 
 CPPFLAGS ?= -D_GNU_SOURCE
-CFLAGS ?= -std=gnu89 -O2 -fPIC
+CFLAGS ?= -std=gnu89 -O2 -fno-common
 LDFLAGS ?= -shared
-LDLIBS ?= -lm
+LDLIBS ?=
 
 SOURCES := \
 	freeze.c \
@@ -23,16 +28,31 @@ SOURCES := \
 
 OBJECTS := $(SOURCES:%.c=$(OBJDIR)/%.o)
 
-.PHONY: all clean
+ifdef CONFIG_WINDOWS
+CFLAGS += -DWIN32 -DC_ONLY
+LDFLAGS += -static-libgcc
+LDLIBS += -lws2_32
+DLL_DEF ?= game.def
+SONAME_FLAG :=
+else
+CFLAGS += -fPIC
+LDLIBS += -lm
+SONAME_FLAG := -Wl,-soname,$(TARGET)
+endif
+
+.PHONY: all clean strip
 
 all: $(TARGET)
 
-$(TARGET): $(OBJECTS)
-	$(CC) $(LDFLAGS) -Wl,-soname,$@ -o $@ $(OBJECTS) $(LDLIBS)
+$(TARGET): $(OBJECTS) $(DLL_DEF)
+	$(CC) $(LDFLAGS) $(SONAME_FLAG) -o $@ $(OBJECTS) $(DLL_DEF) $(LDLIBS)
 
 $(OBJDIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+strip: $(TARGET)
+	$(STRIP) $(TARGET)
 
 clean:
 	rm -rf $(OBJDIR) $(TARGET)

@@ -1,0 +1,9 @@
+CONFIG_WINDOWS = 1
+
+TARGET = gamex86_64.dll
+
+CC = x86_64-w64-mingw32-gcc
+STRIP = x86_64-w64-mingw32-strip
+
+CFLAGS = -std=gnu89 -O2 -fno-common
+LDFLAGS = -shared
