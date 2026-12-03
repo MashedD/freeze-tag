@@ -78,7 +78,7 @@ extern  game_locals_t   game;
 #define dbg_printf pGI->dprintf
 #else
 #ifdef WIN32
-#define dbg_printf()
+#define dbg_printf(x...)
 #else
 #define dbg_printf(x...)
 #endif
@@ -88,7 +88,7 @@ extern  game_locals_t   game;
 #define err_printf pGI->error
 #else
 #ifdef WIN32
-#define err_printf()
+#define err_printf(x...)
 #else
 #define err_printf(x...)
 #endif
@@ -2036,26 +2036,16 @@ static __inline void _sl_tcp_flush( void )
 ******************************************************************************/
 static __inline int _sl_open( game_import_t  *gi )
 {
-    int fOK = 1;
-
-    /* Store this for later */
+    /*
+     * StdLog/GibStats logging is intentionally disabled.
+     *
+     * Some server configs set sl_log_method/sl_filename, which causes this
+     * mod to create files such as Freeze.log.  Always report logging as
+     * unavailable so all sl_Log* callers become no-ops and no log file, UDP,
+     * or TCP logging is opened.
+     */
     pGI = gi;
-
-    if( NULL == log_method_cvar )
-        log_method_cvar = gi->cvar( SL_LOGOUT_NAME_STR, "0", 0 );
-
-    _sl_SetStyle( gi );
-
-    if( SL_LOGOUT_FILE(log_method_cvar->value) )
-        fOK = _sl_file_open( gi );
-
-    if( SL_LOGOUT_UDP(log_method_cvar->value) )
-        fOK = _sl_udp_open( gi );
-
-    if( SL_LOGOUT_TCP(log_method_cvar->value) )
-        fOK = _sl_tcp_open( gi );
-    
-    return fOK;
+    return 0;
 }
 
 /******************************************************************************
