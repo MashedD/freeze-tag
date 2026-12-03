@@ -1,4 +1,4 @@
-struct {
+typedef struct freeze_state_s {
 	int	score;
 	int	thawed;
 	float	win_time;
@@ -8,7 +8,9 @@ struct {
 	int	alive;
 	float	break_time;
 	qboolean	ready;
-} freeze[5];
+} freeze_state_t;
+
+extern freeze_state_t freeze[5];
 
 typedef struct hnode {
 	struct pnode*	entries;
@@ -23,17 +25,19 @@ typedef struct pnode {
 	void	(*selectfunc)(edict_t* ent, struct pnode* entry);
 } pmenunode;
 
-struct {
+typedef struct map_list_entry_s {
 	char*	name;
 	char*	gravity;
 	int	light;
 	qboolean	did;
 	qboolean	hook;
-} maplist[64];
+} map_list_entry_t;
+
+extern map_list_entry_t maplist[64];
 
 enum team_enum {
 	red, blue, green, yellow, none };
 static char*	freeze_team[] = {"Red", "Blue", "Green", "Yellow", "None"};
-int	endMapIndex;
+extern int	endMapIndex;
 
 void gibThink(edict_t* ent);
